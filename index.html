@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SDOF 結構動力學計算工具</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f7fa;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+      width: 350px;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+
+    input {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      margin-top: 20px;
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      background: #4CAF50;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #45a049;
+    }
+
+    .result {
+      margin-top: 20px;
+      padding: 10px;
+      background: #eef;
+      border-radius: 8px;
+    }
+
+    .note {
+      margin-top: 10px;
+      font-size: 14px;
+      color: #333;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>SDOF 計算工具</h1>
+
+  <label>質量 m (kg)</label>
+  <input type="number" id="m" placeholder="例如 1000">
+
+  <label>剛度 k (N/m)</label>
+  <input type="number" id="k" placeholder="例如 20000">
+
+  <label>阻尼 c (Ns/m)</label>
+  <input type="number" id="c" placeholder="例如 100">
+
+  <button onclick="calculate()">計算</button>
+
+  <div class="result" id="result"></div>
+  <div class="note" id="note"></div>
+</div>
+
+<script>
+function calculate() {
+  let m = parseFloat(document.getElementById("m").value);
+  let k = parseFloat(document.getElementById("k").value);
+  let c = parseFloat(document.getElementById("c").value);
+
+  if (!m || !k || !c) {
+    alert("請輸入完整數值");
+    return;
+  }
+
+  let wn = Math.sqrt(k / m);
+  let fn = wn / (2 * Math.PI);
+  let zeta = c / (2 * Math.sqrt(k * m));
+
+  let dampingType = "";
+  if (zeta < 1) dampingType = "欠阻尼 (Underdamped)";
+  else if (zeta === 1) dampingType = "臨界阻尼 (Critical)";
+  else dampingType = "過阻尼 (Overdamped)";
+
+  let resonanceNote = "";
+  if (zeta < 0.1) resonanceNote = "⚠️ 阻尼很小，容易發生共振";
+  else resonanceNote = "阻尼足夠，共振效應較小";
+
+  document.getElementById("result").innerHTML = `
+    ωn = ${wn.toFixed(3)} rad/s <br>
+    fn = ${fn.toFixed(3)} Hz <br>
+    ζ = ${zeta.toFixed(3)}
+  `;
+
+  document.getElementById("note").innerHTML = `
+    阻尼類型：${dampingType}<br>
+    ${resonanceNote}
+  `;
+}
+</script>
+
+</body>
+</html>
